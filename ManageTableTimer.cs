@@ -15,34 +15,19 @@ namespace Pool_Club_ControlProject
 {
     public partial class ManageTableTimer : UserControl
     {
-        public enum enTimeStatus { TimeRemaining = 1, TimeStoped = 2, TimeEnd = 3 }
-        enTimeStatus _TimeStatus;
-        TimeSpan _TimeConsumed;
-        public TimeSpan TimeConsumed { get { return _TimeConsumed; } }
-
-        public double TotalScounds { get { return _TimeConsumed.TotalSeconds; } }
-        double _HourlyRate;
-        public double HourlyRate
-        {
-            get { return _HourlyRate; }
-            set { _HourlyRate = value; }
-        }
-        public double TotalFees { get { return _HourlyRate * TimeConsumed.TotalHours; } }
-
-
         public class ManageTableTimerEventArgs : EventArgs
         {
             public enTimeStatus TimeStatus;
             public TimeSpan TimeConsumed;
-            public double TotalScounds;
+            public double TotalSeconds;
             public double HourlyRate;
             public double TotalFees;
-            public ManageTableTimerEventArgs(TimeSpan timeConsumed, double hourlyRate, enTimeStatus timeStatus)
+            public ManageTableTimerEventArgs(TimeSpan timeConsumed,double totalSeconds, double hourlyRate,double totalFees, enTimeStatus timeStatus)
             {
                 TimeConsumed = timeConsumed;
-                TotalScounds = TimeConsumed.TotalSeconds;
+                TotalSeconds = totalSeconds;
                 HourlyRate = hourlyRate;
-                TotalFees = HourlyRate * TimeConsumed.TotalHours;
+                TotalFees = totalFees;
                 TimeStatus = timeStatus;
             }
         }
@@ -51,7 +36,7 @@ namespace Pool_Club_ControlProject
 
         ManageTableTimerEventArgs GetnewManageTableTimerEventArgsWithDefultVlaues()
         {
-            return new ManageTableTimerEventArgs(_TimeConsumed, _HourlyRate, _TimeStatus)
+            return new ManageTableTimerEventArgs(_TimeConsumed, TotalSeconds,_HourlyRate,TotalFees, _TimeStatus);
         }
         protected virtual void RaiseSessionEnd()
         {
@@ -61,6 +46,48 @@ namespace Pool_Club_ControlProject
         {
             SessionEnd?.Invoke(this, e);
         }
+        public enum enTimeStatus { TimeRemaining = 1, TimeStoped = 2, TimeEnd = 3 }
+        enTimeStatus _TimeStatus = enTimeStatus.TimeEnd;
+
+        
+        string _TableName = "Table 1";
+        [Category("Pool Config")]
+            
+        public string TableName
+        { 
+            get { return _TableName; } 
+            set
+            {
+                _TableName = value;
+                gbTableManager.Text = _TableName;
+            }
+        }
+        string _TablePalyer = "Player 1";
+        [Category("Pool Config")]
+        public string TablePalyer
+        { 
+            get { return _TablePalyer; } 
+            set
+            {
+                _TablePalyer = value;
+                lblPlayerName.Text = _TablePalyer;
+            }
+        }
+
+        TimeSpan _TimeConsumed;
+       
+        public TimeSpan TimeConsumed { get { return _TimeConsumed; } }
+
+        public double TotalSeconds { get { return _TimeConsumed.TotalSeconds; } }
+        double _HourlyRate = 15;
+        [Category("Pool Config")]
+        public double HourlyRate
+        {
+            get { return _HourlyRate; }
+            set { _HourlyRate = value; }
+        }
+        public double TotalFees { get { return _HourlyRate * TimeConsumed.TotalHours; } }
+
         public ManageTableTimer()
         {
             InitializeComponent();
@@ -68,9 +95,6 @@ namespace Pool_Club_ControlProject
 
         public void Start()
         {
-            if (_TimeStatus != enTimeStatus.TimeRemaining)
-                return;
-
             timer1?.Start();
             _TimeStatus = enTimeStatus.TimeRemaining;
             btnStart_Stop.Text = "Stop";
@@ -80,9 +104,6 @@ namespace Pool_Club_ControlProject
 
         void Pause()
         {
-            if (_TimeStatus != enTimeStatus.TimeRemaining)
-                return;
-
             _TimeStatus = enTimeStatus.TimeRemaining;
             btnStart_Stop.Text = "Stop";
             timer1?.Start();
@@ -90,8 +111,6 @@ namespace Pool_Club_ControlProject
 
         public void Stop()
         {
-            if (_TimeStatus != enTimeStatus.TimeStoped)
-                return;
 
             timer1?.Stop();
             _TimeStatus = enTimeStatus.TimeStoped;
@@ -103,19 +122,11 @@ namespace Pool_Club_ControlProject
 
         public void EndSession()
         {
-            if (_TimeStatus != enTimeStatus.TimeEnd)
-                return;
-
             timer1?.Stop();
             _TimeStatus = enTimeStatus.TimeEnd;
             btnStart_Stop.Text = "Start";
             //the Session Is End;
             RaiseSessionEnd();
-        }
-
-        private void label2_Click(object sender, EventArgs e)
-        {
-
         }
 
         private void timer1_Tick(object sender, EventArgs e)
